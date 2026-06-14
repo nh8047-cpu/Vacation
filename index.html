@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>리프레시 휴가 조회</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+
+  :root{
+    --bg:#EEF4EF;
+    --card:#FFFFFF;
+    --green:#00A04A;
+    --green-deep:#0A6B3B;
+    --ink:#10231A;
+    --muted:#5E6F66;
+    --line:#DDE7E0;
+    --warn:#B23B3B;
+    --shadow:0 10px 30px rgba(10,107,59,.10), 0 2px 8px rgba(10,107,59,.06);
+    --radius:22px;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #DCEBE0 0%, var(--bg) 55%) fixed;
+    color:var(--ink);
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:max(28px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{width:100%;max-width:440px;flex:1;display:flex;flex-direction:column;}
+
+  /* ---- header ---- */
+  .brand{display:flex;align-items:center;gap:9px;margin:6px 2px 22px;}
+  .brand .mark{
+    width:32px;height:32px;border-radius:9px;flex:none;
+    background:linear-gradient(145deg,var(--green),var(--green-deep));
+    display:grid;place-items:center;
+  }
+  .brand .mark svg{width:18px;height:18px;}
+  .brand b{font-size:15px;font-weight:700;letter-spacing:-.2px;}
+  .brand span{font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;}
+
+  /* ---- card ---- */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:28px 22px 24px;
+  }
+
+  h1{font-size:23px;font-weight:800;letter-spacing:-.6px;margin:0 0 4px;line-height:1.3;}
+  .sub{font-size:14px;color:var(--muted);margin:0 0 24px;line-height:1.5;}
+
+  label{display:block;font-size:13.5px;font-weight:600;color:var(--green-deep);margin:0 0 7px;}
+  .field{margin-bottom:18px;}
+  input[type=text]{
+    width:100%;height:56px;
+    border:1.5px solid var(--line);border-radius:14px;
+    padding:0 16px;font-size:17px;font-family:inherit;color:var(--ink);
+    background:#FBFDFB;transition:border-color .15s,box-shadow .15s;
+  }
+  input[type=text]::placeholder{color:#A7B5AC;}
+  input[type=text]:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(0,160,74,.13);}
+  .hint{font-size:12px;color:var(--muted);margin:7px 1px 0;}
+
+  button.go{
+    width:100%;height:58px;margin-top:8px;
+    border:0;border-radius:15px;cursor:pointer;
+    background:linear-gradient(140deg,var(--green),var(--green-deep));
+    color:#fff;font-size:17px;font-weight:700;font-family:inherit;letter-spacing:-.2px;
+    box-shadow:0 8px 20px rgba(0,160,74,.28);
+    transition:transform .08s ease,filter .15s;
+  }
+  button.go:active{transform:translateY(1px) scale(.995);filter:brightness(.97);}
+
+  .msg{margin-top:14px;font-size:14px;color:var(--warn);text-align:center;line-height:1.5;display:none;}
+  .msg.show{display:block;}
+
+  /* ---- result ---- */
+  .result{display:none;text-align:center;padding:8px 4px 4px;}
+  .result.show{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1);}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .greet{font-size:18px;font-weight:700;margin:6px 0 22px;}
+  .greet b{color:var(--green-deep);}
+  .dial{
+    position:relative;width:200px;height:200px;margin:0 auto 8px;
+    border-radius:50%;
+    background:radial-gradient(circle at 50% 38%, #EAF7EE 0%, #F4FAF6 70%);
+    display:grid;place-items:center;
+    box-shadow:inset 0 0 0 2px #E1EFE6, 0 12px 28px rgba(10,107,59,.14);
+  }
+  .dial .leaf{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:34px;height:34px;}
+  .dial .num{font-size:74px;font-weight:800;line-height:1;color:var(--green-deep);font-variant-numeric:tabular-nums;letter-spacing:-2px;}
+  .dial .unit{font-size:20px;font-weight:700;color:var(--green);margin-top:2px;}
+  .rlabel{font-size:15px;color:var(--muted);margin:18px 0 2px;}
+  .zero{font-size:14.5px;color:var(--muted);margin-top:16px;line-height:1.55;}
+  button.again{
+    margin-top:26px;width:100%;height:52px;
+    border:1.5px solid var(--line);border-radius:14px;background:#fff;
+    color:var(--green-deep);font-size:15.5px;font-weight:700;font-family:inherit;cursor:pointer;
+    transition:background .15s;
+  }
+  button.again:active{background:#F2F7F3;}
+
+  .foot{text-align:center;font-size:11.5px;color:#9AAAA0;margin:20px 0 2px;line-height:1.6;}
+  .foot a{color:#9AAAA0;text-decoration:none;border-bottom:1px dotted #C2CFC7;}
+
+  /* ---- admin ---- */
+  .admin{display:none;margin-top:14px;}
+  .admin.show{display:block;}
+  .admin h2{font-size:16px;margin:0 0 4px;}
+  .admin p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 14px;}
+  .admin textarea{
+    width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:12px;
+    padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+    resize:vertical;background:#FBFDFB;color:var(--ink);line-height:1.5;
+  }
+  .admin .row{display:flex;gap:10px;align-items:center;margin:12px 0;}
+  .admin .row label{margin:0;white-space:nowrap;}
+  .admin .row input{flex:1;height:44px;}
+  .admin button{
+    width:100%;height:48px;border:0;border-radius:12px;cursor:pointer;font-family:inherit;
+    font-weight:700;font-size:14.5px;background:var(--green-deep);color:#fff;margin-top:10px;
+  }
+  .admin .out{margin-top:14px;}
+  .admin .out textarea{min-height:160px;}
+  .admin .note{font-size:12px;color:var(--warn);margin-top:8px;line-height:1.55;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 21c5-1 8-5 8-11V4c-6 0-10 2-12 6-1.6 3.2-1 8 0 11 .4-3 2-6 5-8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <b>리프레시 휴가 조회</b>
+    <span id="asOf">기준: —</span>
+  </div>
+
+  <div class="card">
+    <!-- 입력 화면 -->
+    <div id="lookup">
+      <h1>남은 휴가를 확인하세요</h1>
+      <p class="sub">이름과 생년월일을 입력하면 본인의 잔여 리프레시 휴가가 표시됩니다.</p>
+
+      <div class="field">
+        <label for="name">이름</label>
+        <input type="text" id="name" autocomplete="off" placeholder="예: 홍길동" enterkeyhint="next">
+      </div>
+
+      <div class="field">
+        <label for="birth">생년월일 8자리</label>
+        <input type="text" id="birth" inputmode="numeric" autocomplete="off" placeholder="예: 19850317" enterkeyhint="search">
+        <div class="hint">연도 4자리를 포함해 8자리로 입력하세요. (-, . 없이)</div>
+      </div>
+
+      <button class="go" id="goBtn">휴가 조회</button>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <!-- 결과 화면 -->
+    <div class="result" id="result">
+      <p class="greet"><b id="rName">홍길동</b>님의 남은 휴가</p>
+      <div class="dial">
+        <svg class="leaf" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21c5-1 8-5 8-11V4c-6 0-10 2-12 6-1.6 3.2-1 8 0 11 .4-3 2-6 5-8" stroke="#00A04A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <div class="num" id="rNum">0</div>
+          <div class="unit">일</div>
+        </div>
+      </div>
+      <p class="rlabel">리프레시 휴가 잔여일수</p>
+      <p class="zero" id="rZero" style="display:none">남은 휴가가 없습니다.<br>자세한 내용은 담당자에게 문의하세요.</p>
+      <button class="again" id="againBtn">다른 사람 조회</button>
+    </div>
+
+    <!-- 관리자 모드 -->
+    <div class="admin" id="admin">
+      <h2>관리자 모드 · 데이터 생성</h2>
+      <p>엑셀에서 <b>이름 · 생년월일(8자리) · 잔여일수</b> 3개 열을 복사해 아래에 붙여넣으세요. 한 줄에 한 명, 탭 또는 쉼표로 구분됩니다.</p>
+      <textarea id="adminIn" placeholder="홍길동	19850317	5
+김영희	19900712	3
+박철수	19781125	0"></textarea>
+      <div class="row">
+        <label for="adminMonth">기준</label>
+        <input type="text" id="adminMonth" placeholder="예: 2026년 6월">
+      </div>
+      <button id="genBtn">변환 코드 생성</button>
+      <div class="out" id="adminOut" style="display:none">
+        <p style="margin:6px 0 8px;font-size:13px;color:var(--muted)">아래 전체를 복사해, 파일 속 <code>=== 데이터 시작 ===</code> 와 <code>=== 데이터 끝 ===</code> 사이를 통째로 바꿔 넣으세요.</p>
+        <textarea id="adminCode" readonly></textarea>
+        <button id="copyBtn" style="background:var(--green)">코드 복사</button>
+        <p class="note">생성된 코드에는 이름·생년월일이 평문으로 들어있지 않습니다(해시값만 저장). 원본 엑셀은 별도로 안전하게 보관하세요.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">
+    매월 초 갱신 · 표시 값과 실제가 다르면 담당자에게 문의<br>
+    <a id="adminToggle" href="javascript:void(0)">·</a>
+  </p>
+</div>
+
+<script>
+/* ===================================================================
+   설정
+   =================================================================== */
+const SALT = "masan-nh-refresh-2026";   // 해시 솔트(임의 문자열, 바꿔도 됨 — 단 바꾸면 데이터도 다시 생성)
+
+/* ===== 데이터 시작 =================================================
+   ↓↓↓ 이 블록을 관리자 모드에서 생성한 코드로 통째로 교체하세요 ↓↓↓ */
+let ASOF = "샘플 데이터";   // 기준 월 (예: "2026년 6월")
+let MAP = {};               // 실제 운영 데이터(해시→일수). 비어 있으면 아래 샘플로 동작.
+
+// 처음 테스트용 샘플(가짜). 실제 데이터를 넣으면 자동으로 무시됩니다.
+const SAMPLE = [
+  ["홍길동","19850317",5],
+  ["김영희","19900712",3],
+  ["박철수","19781125",0],
+];
+/* ===== 데이터 끝 =================================================== */
+
+
+/* ===================================================================
+   공통 함수
+   =================================================================== */
+function normName(s){ return (s||"").replace(/\s+/g,"").toLowerCase(); }
+function normDigits(s){ return (s||"").replace(/\D/g,""); }
+
+async function sha256(str){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+// 이름+생년월일 → 키. 8자리/6자리 둘 다 허용하기 위해 호출부에서 자릿수를 넘김
+async function makeKey(name, digits){
+  return await sha256(normName(name) + "|" + digits + "|" + SALT);
+}
+
+/* 샘플 데이터를 런타임에 해시로 변환(실데이터 없을 때만) */
+async function loadSampleIfEmpty(){
+  if(Object.keys(MAP).length > 0) return;        // 실데이터 있으면 종료
+  for(const [n,b,d] of SAMPLE){
+    const b8 = normDigits(b);
+    const b6 = b8.slice(-6);
+    MAP[await makeKey(n,b8)] = d;
+    MAP[await makeKey(n,b6)] = d;                 // 6자리 입력도 허용
+  }
+}
+
+/* ===================================================================
+   화면 동작
+   =================================================================== */
+const $ = id => document.getElementById(id);
+
+function showMsg(t){ const m=$("msg"); m.textContent=t; m.classList.add("show"); }
+function hideMsg(){ $("msg").classList.remove("show"); }
+
+async function doLookup(){
+  hideMsg();
+  const name = $("name").value.trim();
+  const digits = normDigits($("birth").value);
+
+  if(!name){ showMsg("이름을 입력해 주세요."); return; }
+  if(digits.length !== 8 && digits.length !== 6){
+    showMsg("생년월일을 숫자 8자리로 입력해 주세요. (예: 19850317)");
+    return;
+  }
+
+  const key = await makeKey(name, digits);
+  if(Object.prototype.hasOwnProperty.call(MAP, key)){
+    const days = MAP[key];
+    $("rName").textContent = name;
+    $("rNum").textContent = days;
+    $("rZero").style.display = (days <= 0) ? "block" : "none";
+    $("lookup").style.display = "none";
+    $("result").classList.add("show");
+  }else{
+    showMsg("일치하는 정보를 찾지 못했습니다.\n이름과 생년월일을 다시 확인해 주세요.");
+  }
+}
+
+function reset(){
+  $("result").classList.remove("show");
+  $("lookup").style.display = "block";
+  $("birth").value = "";
+  $("name").value = "";
+  hideMsg();
+  $("name").focus();
+}
+
+/* 입력 이벤트 */
+$("goBtn").addEventListener("click", doLookup);
+$("birth").addEventListener("keydown", e=>{ if(e.key==="Enter") doLookup(); });
+$("name").addEventListener("keydown", e=>{ if(e.key==="Enter") $("birth").focus(); });
+$("againBtn").addEventListener("click", reset);
+
+/* ===================================================================
+   관리자 모드 (footer 가운뎃점을 5번 탭하면 열림)
+   =================================================================== */
+let tapCount = 0, tapTimer = null;
+$("adminToggle").addEventListener("click", ()=>{
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(()=>tapCount=0, 1200);
+  if(tapCount >= 5){
+    tapCount = 0;
+    $("admin").classList.toggle("show");
+    $("admin").scrollIntoView({behavior:"smooth"});
+  }
+});
+
+$("genBtn").addEventListener("click", async ()=>{
+  const raw = $("adminIn").value.trim();
+  const month = $("adminMonth").value.trim() || "(기준월 미입력)";
+  if(!raw){ alert("데이터를 붙여넣어 주세요."); return; }
+
+  const lines = raw.split(/\r?\n/).filter(l=>l.trim());
+  const entries = [];
+  let bad = 0;
+  for(const line of lines){
+    const cols = line.split(/\t|,/).map(c=>c.trim());
+    if(cols.length < 3){ bad++; continue; }
+    const name = cols[0];
+    const b8 = normDigits(cols[1]);
+    const days = parseInt(normDigits(cols[2]),10);
+    if(!name || b8.length !== 8 || isNaN(days)){ bad++; continue; }
+    const b6 = b8.slice(-6);
+    entries.push(`  "${await makeKey(name,b8)}": ${days},`);
+    entries.push(`  "${await makeKey(name,b6)}": ${days},`);
+  }
+
+  const code =
+`let ASOF = "${month.replace(/"/g,'')}";
+let MAP = {
+${entries.join("\n")}
+};
+const SAMPLE = [];`;
+
+  $("adminCode").value = code;
+  $("adminOut").style.display = "block";
+  if(bad>0) alert(bad + "개 줄을 건너뛰었습니다. (열 개수/생년월일 8자리 확인)");
+});
+
+$("copyBtn").addEventListener("click", async ()=>{
+  $("adminCode").select();
+  try{ await navigator.clipboard.writeText($("adminCode").value); $("copyBtn").textContent="복사됨!"; }
+  catch{ document.execCommand("copy"); $("copyBtn").textContent="복사됨!"; }
+  setTimeout(()=>$("copyBtn").textContent="코드 복사",1500);
+});
+
+/* ===================================================================
+   초기화
+   =================================================================== */
+(async function init(){
+  await loadSampleIfEmpty();
+  $("asOf").textContent = "기준: " + ASOF;
+  $("name").focus();
+})();
+</script>
+</body>
+</html>
