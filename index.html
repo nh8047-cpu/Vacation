@@ -160,9 +160,9 @@
       </div>
 
       <div class="field">
-        <label for="birth">생년월일 8자리</label>
-        <input type="text" id="birth" inputmode="numeric" autocomplete="off" placeholder="예: 19850317" enterkeyhint="search">
-        <div class="hint">연도 4자리를 포함해 8자리로 입력하세요. (-, . 없이)</div>
+        <label for="birth">생년월일 6자리</label>
+        <input type="text" id="birth" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="예: 850317" enterkeyhint="search">
+        <div class="hint">생년월일 6자리만 입력하세요 (YYMMDD). 뒷자리는 입력하지 마세요.</div>
       </div>
 
       <button class="go" id="goBtn">휴가 조회</button>
@@ -187,7 +187,7 @@
     <!-- 관리자 모드 -->
     <div class="admin" id="admin">
       <h2>관리자 모드 · 데이터 생성</h2>
-      <p>엑셀에서 <b>이름 · 생년월일(8자리) · 잔여일수</b> 3개 열을 복사해 아래에 붙여넣으세요. 한 줄에 한 명, 탭 또는 쉼표로 구분됩니다.</p>
+      <p>엑셀에서 <b>이름 · 생년월일(6 또는 8자리) · 잔여일수</b> 3개 열을 복사해 아래에 붙여넣으세요. 한 줄에 한 명, 탭 또는 쉼표로 구분됩니다.</p>
       <textarea id="adminIn" placeholder="홍길동	19850317	5
 김영희	19900712	3
 박철수	19781125	0"></textarea>
@@ -271,8 +271,8 @@ async function doLookup(){
   const digits = normDigits($("birth").value);
 
   if(!name){ showMsg("이름을 입력해 주세요."); return; }
-  if(digits.length !== 8 && digits.length !== 6){
-    showMsg("생년월일을 숫자 8자리로 입력해 주세요. (예: 19850317)");
+  if(digits.length !== 6){
+    showMsg("생년월일 6자리를 입력해 주세요. (예: 850317)");
     return;
   }
 
@@ -300,6 +300,7 @@ function reset(){
 
 /* 입력 이벤트 */
 $("goBtn").addEventListener("click", doLookup);
+$("birth").addEventListener("input", e=>{ e.target.value = e.target.value.replace(/\D/g,"").slice(0,6); });
 $("birth").addEventListener("keydown", e=>{ if(e.key==="Enter") doLookup(); });
 $("name").addEventListener("keydown", e=>{ if(e.key==="Enter") $("birth").focus(); });
 $("againBtn").addEventListener("click", reset);
@@ -332,6 +333,7 @@ function checkAdminHash(){
   if(location.hash.toLowerCase() === "#admin") openAdmin();
 }
 window.addEventListener("hashchange", checkAdminHash);
+checkAdminHash();   // 페이지 로드 시점에도 즉시 확인(데이터 로딩과 무관하게 동작)
 
 $("genBtn").addEventListener("click", async ()=>{
   const raw = $("adminIn").value.trim();
@@ -345,12 +347,12 @@ $("genBtn").addEventListener("click", async ()=>{
     const cols = line.split(/\t|,/).map(c=>c.trim());
     if(cols.length < 3){ bad++; continue; }
     const name = cols[0];
-    const b8 = normDigits(cols[1]);
+    const bd = normDigits(cols[1]);
     const days = parseInt(normDigits(cols[2]),10);
-    if(!name || b8.length !== 8 || isNaN(days)){ bad++; continue; }
-    const b6 = b8.slice(-6);
-    entries.push(`  "${await makeKey(name,b8)}": ${days},`);
-    entries.push(`  "${await makeKey(name,b6)}": ${days},`);
+    if(!name || (bd.length !== 6 && bd.length !== 8) || isNaN(days)){ bad++; continue; }
+    const b6 = bd.slice(-6);
+    entries.push(`  "${await makeKey(name,b6)}": ${days},`);            // 6자리 = 현재 조회 방식
+    if(bd.length === 8) entries.push(`  "${await makeKey(name,bd)}": ${days},`); // 8자리도 함께 저장(호환용)
   }
 
   const code =
@@ -362,7 +364,7 @@ const SAMPLE = [];`;
 
   $("adminCode").value = code;
   $("adminOut").style.display = "block";
-  if(bad>0) alert(bad + "개 줄을 건너뛰었습니다. (열 개수/생년월일 8자리 확인)");
+  if(bad>0) alert(bad + "개 줄을 건너뛰었습니다. (열 개수/생년월일 6 또는 8자리 확인)");
 });
 
 $("copyBtn").addEventListener("click", async ()=>{
@@ -378,7 +380,6 @@ $("copyBtn").addEventListener("click", async ()=>{
 (async function init(){
   await loadSampleIfEmpty();
   $("asOf").textContent = "기준: " + ASOF;
-  checkAdminHash();      // 주소가 #admin 으로 들어온 경우 바로 관리자 모드 열기
   $("name").focus();
 })();
 </script>
