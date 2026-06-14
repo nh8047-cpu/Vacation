@@ -305,8 +305,16 @@ $("name").addEventListener("keydown", e=>{ if(e.key==="Enter") $("birth").focus(
 $("againBtn").addEventListener("click", reset);
 
 /* ===================================================================
-   관리자 모드 (footer 가운뎃점을 5번 탭하면 열림)
+   관리자 모드
+   - 모바일: footer 가운뎃점을 5번 탭하면 열림
+   - PC: 주소 뒤에 #admin 을 붙이면 바로 열림 (예: .../vacation/#admin)
    =================================================================== */
+function openAdmin(){
+  $("admin").classList.add("show");
+  $("admin").scrollIntoView({behavior:"smooth"});
+}
+
+// 가운뎃점 5번 탭(모바일)
 let tapCount = 0, tapTimer = null;
 $("adminToggle").addEventListener("click", ()=>{
   tapCount++;
@@ -315,9 +323,15 @@ $("adminToggle").addEventListener("click", ()=>{
   if(tapCount >= 5){
     tapCount = 0;
     $("admin").classList.toggle("show");
-    $("admin").scrollIntoView({behavior:"smooth"});
+    if($("admin").classList.contains("show")) $("admin").scrollIntoView({behavior:"smooth"});
   }
 });
+
+// 주소 해시(#admin) — PC 등에서 바로 진입
+function checkAdminHash(){
+  if(location.hash.toLowerCase() === "#admin") openAdmin();
+}
+window.addEventListener("hashchange", checkAdminHash);
 
 $("genBtn").addEventListener("click", async ()=>{
   const raw = $("adminIn").value.trim();
@@ -364,6 +378,7 @@ $("copyBtn").addEventListener("click", async ()=>{
 (async function init(){
   await loadSampleIfEmpty();
   $("asOf").textContent = "기준: " + ASOF;
+  checkAdminHash();      // 주소가 #admin 으로 들어온 경우 바로 관리자 모드 열기
   $("name").focus();
 })();
 </script>
